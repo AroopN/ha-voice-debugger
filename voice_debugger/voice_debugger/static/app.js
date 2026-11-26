@@ -2,15 +2,13 @@
 
 const ui = Object.fromEntries(
   ["notice", "demo-label", "run-count", "run-list", "refresh", "empty", "empty-title",
-    "empty-copy", "detail", "recorded-at", "device", "pipeline", "delete", "match",
+    "empty-copy", "detail", "recorded-at", "device", "pipeline", "match",
     "transcript", "match-note", "trace-error", "clips"].map((id) => [id, document.getElementById(id)]),
 );
 
 let runs = [];
 let selectedId = null;
-let canDelete = false;
 let demoMode = false;
-let busy = false;
 
 const listDate = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const detailDate = new Intl.DateTimeFormat(undefined, { dateStyle: "long", timeStyle: "medium" });
@@ -109,26 +107,18 @@ function renderDetail(run) {
   ui["match-note"].hidden = !inferred && !demoMode;
   ui["trace-error"].textContent = run.error || "";
   ui["trace-error"].hidden = !run.error;
-  ui.delete.hidden = !canDelete;
   const clips = run.clips.map(audioFor);
   ui.clips.replaceChildren(...(clips.length ? clips : [element("p", "muted", "No audio recorded.")]));
 }
 
-function setBusy(value) {
-  busy = value;
-  ui.refresh.disabled = value;
-  ui.delete.disabled = value;
-}
-
-async function refresh(successMessage = "") {
-  setBusy(true);
+async function refresh() {
+  ui.refresh.disabled = true;
   try {
     const response = await fetch("api/runs", { cache: "no-store" });
     if (!response.ok) throw new Error("Run list unavailable");
     const data = await response.json();
     runs = data.runs;
     demoMode = data.demo === true;
-    canDelete = data.can_delete === true && !demoMode;
     ui["demo-label"].hidden = !demoMode;
     const selected = runs.find((run) => run.id === selectedId) || runs[0];
     selectedId = selected?.id ?? null;
@@ -137,7 +127,7 @@ async function refresh(successMessage = "") {
     const status = !data.metadata_available && runs.length
       ? "Assist trace metadata is unavailable. You can still play the recordings."
       : "";
-    setNotice([successMessage, status].filter(Boolean).join(" "));
+    setNotice(status);
   } catch {
     if (!runs.length) {
       ui["run-count"].textContent = "Unavailable";
@@ -146,27 +136,9 @@ async function refresh(successMessage = "") {
     }
     setNotice("Couldn’t refresh recordings.", true);
   } finally {
-    setBusy(false);
+    ui.refresh.disabled = false;
   }
-}
-
-async function removeSelected() {
-  if (busy || !canDelete || !selectedId || !window.confirm("Delete the audio for this recording?")) return;
-  setBusy(true);
-  try {
-    const response = await fetch(`api/runs/${encodeURIComponent(selectedId)}`, {
-      method: "DELETE",
-      headers: { "X-Voice-Debugger": "1" },
-    });
-    if (!response.ok) throw new Error("Delete failed");
-  } catch {
-    setNotice("Couldn’t delete the recording.", true);
-    setBusy(false);
-    return;
-  }
-  await refresh("Recording deleted.");
 }
 
 ui.refresh.addEventListener("click", () => { void refresh(); });
-ui.delete.addEventListener("click", () => { void removeSelected(); });
 void refresh();

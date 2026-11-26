@@ -10,7 +10,6 @@ import os
 from pathlib import Path
 import re
 import stat
-import time
 from typing import BinaryIO
 import wave
 
@@ -20,7 +19,6 @@ _RUN_DIR = re.compile(r"[0-9]+")
 _CLIP = re.compile(r"(?:00_(?P<wake>wake)|01_stt)-(?P<label>[^/]+)\.wav")
 _DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 _FILE_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-_IGNORE_RECENT_SECONDS = 8
 _MAX_RECORDINGS = 100
 _Identity = tuple[int, int, int, int]
 
@@ -62,7 +60,7 @@ def _open_directory(path: Path | str, *, parent: int | None = None) -> Iterator[
 
 
 @contextmanager
-def _recording_directory(root: Path, path: Path) -> Iterator[tuple[int, int]]:
+def _recording_directory(root: Path, path: Path) -> Iterator[int]:
     """Keep the run and its parent open so rename races cannot redirect file access."""
     parts = path.parts
     if (len(parts) not in (2, 3) or path.is_absolute() or ".." in parts
@@ -74,7 +72,7 @@ def _recording_directory(root: Path, path: Path) -> Iterator[tuple[int, int]]:
         for part in parts[:-1]:
             pipeline_fd = directories.enter_context(_open_directory(part, parent=pipeline_fd))
         recording_fd = directories.enter_context(_open_directory(parts[-1], parent=pipeline_fd))
-        yield pipeline_fd, recording_fd
+        yield recording_fd
 
 
 def _is_recording(info: os.stat_result) -> bool:
@@ -155,33 +153,9 @@ def open_clip(root: Path, clip: Clip) -> BinaryIO:
     """Open only the file observed during the scan, including after a rename or rewrite."""
     if _CLIP.fullmatch(clip.path.name) is None:
         raise FileNotFoundError("Unknown recording")
-    with _recording_directory(root, clip.path.parent) as (_, run_fd):
+    with _recording_directory(root, clip.path.parent) as run_fd:
         handle = _read_file(clip.path.name, run_fd)
         if _identity(os.fstat(handle.fileno())) == clip._identity:
             return handle
         handle.close()
     raise FileNotFoundError("Recording changed; refresh and try again")
-
-
-def delete_recording(root: Path, recording: Recording) -> None:
-    """Remove an inactive run only if its directory contains exactly the scanned WAVs."""
-    if not recording.clips:
-        raise FileNotFoundError("Unknown recording")
-    if time.time() - recording.modified < _IGNORE_RECENT_SECONDS:
-        raise PermissionError("Recording may still be active; refresh and try again in a few seconds")
-    path = recording.clips[0].path.parent
-    with _recording_directory(root, path) as (pipeline_fd, run_fd):
-        if set(os.listdir(run_fd)) != {clip.path.name for clip in recording.clips}:
-            raise PermissionError("The run contains files outside the displayed recording")
-        for clip in recording.clips:
-            info = os.stat(clip.path.name, dir_fd=run_fd, follow_symlinks=False)
-            if (_CLIP.fullmatch(clip.path.name) is None or not _is_recording(info)
-                    or _identity(info) != clip._identity):
-                raise PermissionError("Recording changed; refresh and try again")
-        for clip in recording.clips:
-            os.unlink(clip.path.name, dir_fd=run_fd)
-        # Only remove the directory if the original is still at this path.
-        current = os.stat(path.name, dir_fd=pipeline_fd, follow_symlinks=False)
-        original = os.fstat(run_fd)
-        if (current.st_dev, current.st_ino) == (original.st_dev, original.st_ino):
-            os.rmdir(path.name, dir_fd=pipeline_fd)

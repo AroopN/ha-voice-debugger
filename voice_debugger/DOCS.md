@@ -8,7 +8,7 @@ Use this app after an Assist command is missed or misunderstood. It plays back t
 2. Open the menu, choose **Repositories**, and add the URL of the repository that contains this app. For local development, copy the entire `voice_debugger` directory into the local apps share and check for updates in the app store.
 3. Install **Home Assistant Voice Debugger**, select **Start**, then select **Open Web UI**. Use a Home Assistant administrator account.
 
-The app builds on Home Assistant OS for amd64 or aarch64 and has no app configuration options. The implementation uses the recording layout and trace fields in Home Assistant Core 2026.11. [Home Assistant app repository guide](https://contributors.home-assistant.io/apps/guides/repository/)
+This experimental preview targets Home Assistant OS on amd64 and aarch64. Installation on a live system still needs verification. The app has no configuration options. The implementation uses the recording layout and trace fields in Home Assistant Core 2026.11. [Home Assistant app repository guide](https://contributors.home-assistant.io/apps/guides/repository/)
 
 ## Record a reproduction
 
@@ -27,7 +27,7 @@ Home Assistant writes the wake audio only when wake detection runs on Home Assis
 
 ## Stop recording and clean up
 
-Remove `debug_recording_dir` from `configuration.yaml` and restart Home Assistant Core. Then delete individual runs in Voice Debugger or remove the entire `assist-voice-debug` folder from Home Assistant’s shared directory using your usual file management tool. Deletion in the viewer removes the selected recording from disk. It does not remove a Home Assistant trace or a backup.
+Remove `debug_recording_dir` from `configuration.yaml` and restart Home Assistant Core. Then remove individual recordings or the entire `assist-voice-debug` folder from Home Assistant’s shared directory using your usual file management tool. This leaves Home Assistant’s in-memory traces and any backups in place.
 
 Home Assistant can capture private background speech while listening for a server-side wake word. It keeps writing these files while recording is enabled. The viewer has no automatic purge. Use a short recording window and delete captured audio when you finish.
 
@@ -39,12 +39,11 @@ Home Assistant can capture private background speech while listening for a serve
 | Wake audio missing | Play the speech-to-text clip if present. An on-device wake engine does not create a server-side wake recording. |
 | Audio is available but the transcript is missing | The trace may have expired, Assist may have produced no transcript, or several recent traces may match. Home Assistant stores a small in-memory trace history per pipeline. Try one command and reload soon after it finishes. |
 | The speaker name is missing | The app shows a device identifier when it can’t get a name. A run without a registered device can still have audio. |
-| A recording cannot be deleted | Wait until the run has finished and reload. If it still cannot be removed, stop debug recording and remove the folder through the shared directory. |
 
 ## Access and privacy
 
 The app serves its interface through Home Assistant Ingress without exposing a separate host port. Its Supervisor credential can access the Home Assistant Core API as an administrator. The app uses it to read Assist traces and device names. It makes no cloud calls and does not ask Home Assistant to repeat a command. Assist itself still follows your existing voice provider settings.
 
-The app needs write access to the shared directory so it can delete recordings. It is configured to read and remove debug recording files under `/share/assist-voice-debug`. The app does not change Home Assistant configuration.
+The app mounts the Home Assistant share read-only and reads debug recordings under `/share/assist-voice-debug`. Clean up those recordings manually after disabling debug recording.
 
 Report issues through the project’s GitHub repository. Include the Core version and a description. Leave tokens, device identifiers, transcripts, and private recordings out of the report. [MIT License](../LICENSE)

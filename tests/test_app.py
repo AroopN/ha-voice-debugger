@@ -63,14 +63,14 @@ class VoiceDebuggerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(invalid.status, 416)
         self.assertEqual((await self.call(app, "GET", "/static/recordings.wav")).status, 404)
 
-    async def test_real_layout_playback_inferred_transcript_and_delete(self):
+    async def test_real_layout_playback_and_inferred_transcript(self):
         clip = self.write_clip("123")
         modified = clip.stat().st_mtime
         trace = Trace("Local Assist", "stt.whisper", modified - 0.5, modified + 0.5,
                       DEVICE, "Turn the kitchen lights on.", None)
         debug = AsyncMock()
         debug.snapshot.return_value = ([trace], {DEVICE: "Kitchen"}, True)
-        app = build_app(self.root, debug=debug, can_delete=True)
+        app = build_app(self.root, debug=debug)
         result = json.loads((await self.call(app, "GET", "/api/runs")).body)
         run, = result["runs"]
         self.assertEqual((run["device"], run["match"], run["transcript"]),
@@ -78,12 +78,17 @@ class VoiceDebuggerTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn(str(self.root), json.dumps(result))
         audio = await self.call(app, "GET", f'/api/audio/{run["clips"][0]["id"]}')
         self.assertEqual(audio.body, clip.read_bytes())
-        delete_path = f'/api/runs/{run["id"]}'
-        self.assertEqual((await self.call(app, "DELETE", delete_path)).status, 403)
-        response = await self.call(app, "DELETE", delete_path, headers={"X-Voice-Debugger": "1"})
-        self.assertTrue(json.loads(response.body)["deleted"])
-        self.assertFalse(clip.exists())
-        self.assertEqual(json.loads((await self.call(app, "GET", "/api/runs")).body)["runs"], [])
+        self.assertTrue(clip.is_file())
+
+    async def test_recordings_cannot_be_deleted_through_the_app(self):
+        clip = self.write_clip("123")
+        app = build_app(self.root)
+        run = scan(self.root)[0]
+        response = await self.call(
+            app, "DELETE", f"/api/runs/{run.id}", headers={"X-Voice-Debugger": "1"}
+        )
+        self.assertEqual(response.status, 404)
+        self.assertTrue(clip.is_file())
 
     async def test_trace_outage_keeps_recordings_available(self):
         self.write_clip("123")

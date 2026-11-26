@@ -89,7 +89,6 @@ main { padding-block: 32px 40px; }
 }
 .button:hover:not(:disabled) { background: var(--raised); }
 .button:disabled { cursor: wait; opacity: .6; }
-.button-danger { color: var(--danger); }
 .run-list {
   margin: 0;
   padding: 8px;

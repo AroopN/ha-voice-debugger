@@ -72,11 +72,9 @@ class RecordingTests(unittest.TestCase):
         self.assertEqual(recordings.scan(self.root), [])
         with self.assertRaises(OSError):
             recordings.open_clip(self.root, run.clips[0])
-        with self.assertRaises(OSError):
-            recordings.delete_recording(self.root, run)
         self.assertTrue((foreign_pipeline / "200" / tracked.name).exists())
 
-    def test_replaced_wav_is_not_served_or_deleted_using_a_stale_handle(self):
+    def test_replaced_wav_is_not_served_using_a_stale_handle(self):
         path = self.write_wav("Default/100/01_stt-cloud.wav")
         run = recordings.scan(self.root)[0]
         path.unlink()
@@ -84,29 +82,7 @@ class RecordingTests(unittest.TestCase):
 
         with self.assertRaises(FileNotFoundError):
             recordings.open_clip(self.root, run.clips[0])
-        with self.assertRaises(PermissionError):
-            recordings.delete_recording(self.root, run)
         self.assertTrue(path.exists())
-
-    def test_delete_does_not_touch_recent_or_mixed_runs(self):
-        recent = self.write_wav("Default/100/01_stt-cloud.wav", age=0)
-        mixed = self.write_wav("Default/200/01_stt-cloud.wav")
-        unrelated = mixed.with_name("personal.txt")
-        unrelated.touch()
-        remove = self.write_wav("Default/300/01_stt-cloud.wav", age=60)
-        self.write_wav("Default/300/00_wake-wake_word.openwakeword.wav", age=62)
-        active, with_unrelated_file, clean = recordings.scan(self.root)
-
-        with self.assertRaises(PermissionError):
-            recordings.delete_recording(self.root, active)
-        with self.assertRaises(PermissionError):
-            recordings.delete_recording(self.root, with_unrelated_file)
-        recordings.delete_recording(self.root, clean)
-
-        self.assertTrue(recent.is_file())
-        self.assertTrue(mixed.is_file())
-        self.assertTrue(unrelated.is_file())
-        self.assertFalse(remove.parent.exists())
 
 
 if __name__ == "__main__":

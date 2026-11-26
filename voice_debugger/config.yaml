@@ -18,4 +18,4 @@ panel_title: Voice Debugger
 homeassistant_api: true
 map:
   - type: share
-    read_only: false
+    read_only: true

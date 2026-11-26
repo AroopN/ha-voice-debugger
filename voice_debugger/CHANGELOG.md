@@ -5,4 +5,4 @@
 - Browse Assist debug recordings by voice device and pipeline.
 - Play speech-to-text and wake audio where Home Assistant recorded it.
 - Show transcripts and errors from unambiguous recent trace matches.
-- Delete recordings from the dedicated debug directory.
+- Read recordings through a read-only share mount.

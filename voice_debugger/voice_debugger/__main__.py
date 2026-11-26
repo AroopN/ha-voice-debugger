@@ -14,7 +14,7 @@ import wave
 
 from aiohttp import web
 
-from .recordings import delete_recording, open_clip, scan
+from .recordings import open_clip, scan
 from .traces import AssistDebug, TraceUnavailable, infer_matches
 
 LOG = logging.getLogger(__name__)
@@ -94,12 +94,11 @@ def range_response(content, range_header=None):
     return web.Response(status=416, headers=headers)
 
 
-def build_app(recordings=RECORDINGS, debug=None, *, ingress=False, demo=False, can_delete=False):
+def build_app(recordings=RECORDINGS, debug=None, *, ingress=False, demo=False):
     async def runs(request):
         if demo:
             return web.json_response({
                 "runs": demo_runs(), "metadata_available": True, "demo": True,
-                "can_delete": False,
             })
         found = await asyncio.to_thread(scan, recordings)
         traces, devices, available = [], {}, False
@@ -129,7 +128,6 @@ def build_app(recordings=RECORDINGS, debug=None, *, ingress=False, demo=False, c
             ],
             "metadata_available": available,
             "demo": False,
-            "can_delete": can_delete,
         })
 
     async def audio(request):
@@ -147,20 +145,6 @@ def build_app(recordings=RECORDINGS, debug=None, *, ingress=False, demo=False, c
         except OSError:
             raise web.HTTPNotFound() from None
         return range_response(content, request.headers.get("Range"))
-
-    async def delete(request):
-        if not can_delete or demo or request.headers.get("X-Voice-Debugger") != "1":
-            raise web.HTTPForbidden()
-        run_id = request.match_info["run_id"]
-        found = await asyncio.to_thread(scan, recordings)
-        run = next((run for run in found if run.id == run_id), None)
-        if run is None:
-            raise web.HTTPNotFound()
-        try:
-            await asyncio.to_thread(delete_recording, recordings, run)
-        except OSError:
-            return web.json_response({"error": "Recording is in use or could not be deleted."}, status=409)
-        return web.json_response({"deleted": True})
 
     async def static_file(request):
         name = request.match_info.get("name", "index.html")
@@ -191,7 +175,6 @@ def build_app(recordings=RECORDINGS, debug=None, *, ingress=False, demo=False, c
     app.router.add_get("/static/{name}", static_file)
     app.router.add_get("/api/runs", runs)
     app.router.add_get("/api/audio/{clip_id}", audio)
-    app.router.add_delete("/api/runs/{run_id}", delete)
     return app
 
 
@@ -205,7 +188,7 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     token = os.getenv("SUPERVISOR_TOKEN") if args.ingress else None
     debug = AssistDebug(token) if token else None
-    app = build_app(debug=debug, ingress=args.ingress, demo=args.demo, can_delete=args.ingress)
+    app = build_app(debug=debug, ingress=args.ingress, demo=args.demo)
     web.run_app(app, host="0.0.0.0" if args.ingress else "127.0.0.1", port=args.port, access_log=None)
 
 
