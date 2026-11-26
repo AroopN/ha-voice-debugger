@@ -1,6 +1,6 @@
 # Home Assistant Voice Debugger
 
-> **Experimental preview.** Installed and checked on Home Assistant OS 18.3 (amd64) with Core 2026.10.4: playback, transcripts, errors and ambiguous runs behaved as described below. Recordings from a satellite device and installs on aarch64 (CI builds the image) have not yet been checked on a live system. Reports from those setups are welcome.
+> **Experimental preview.** Installed and checked on Home Assistant OS 18.3 (amd64) with Core 2026.10.4, with runs that have no device and with an ESPHome voice satellite (ReSpeaker Lite, wake word detected on the device). Playback, device names, transcripts, errors and ambiguous runs behaved as described below. Not yet checked on a live system: wake audio from wake-word detection in Home Assistant, and installs on aarch64 (CI builds the image). Reports from those setups are welcome.
 
 **Hear what Assist actually heard.** After a bad voice command, play the audio Home Assistant captured and check the transcript beside it. See which voice device recorded it and whether Home Assistant reported an error.
 

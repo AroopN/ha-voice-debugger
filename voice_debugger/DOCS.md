@@ -8,7 +8,7 @@ Use this app after an Assist command is missed or misunderstood. It plays back t
 2. Open the menu, choose **Repositories**, and add the URL of the repository that contains this app. For local development, copy the entire `voice_debugger` directory into the local apps share and check for updates in the app store.
 3. Install **Home Assistant Voice Debugger**, select **Start**, then select **Open Web UI**. Use a Home Assistant administrator account.
 
-This experimental preview targets Home Assistant OS on amd64 and aarch64. It has been checked on a live amd64 system with Core 2026.10.4. Satellite recordings and aarch64 installs have not been checked on a live system yet. The app has no configuration options. The implementation uses the recording layout and trace fields in Home Assistant Core 2026.10 and 2026.11. [Home Assistant app repository guide](https://contributors.home-assistant.io/apps/guides/repository/)
+This experimental preview targets Home Assistant OS on amd64 and aarch64. It has been checked on a live amd64 system with Core 2026.10.4, including an ESPHome voice satellite with on-device wake word detection. Wake audio from wake-word detection in Home Assistant and aarch64 installs have not been checked on a live system yet. The app has no configuration options. The implementation uses the recording layout and trace fields in Home Assistant Core 2026.10 and 2026.11. [Home Assistant app repository guide](https://contributors.home-assistant.io/apps/guides/repository/)
 
 ## Record a reproduction
 
@@ -38,6 +38,7 @@ Home Assistant can capture private background speech while listening for a serve
 | No recordings | Confirm the exact path in YAML, restart Home Assistant Core, and reproduce a command through Assist. Reload after the run finishes. |
 | Wake audio missing | Play the speech-to-text clip if present. An on-device wake engine does not create a server-side wake recording. |
 | Audio is available but the transcript is missing | The trace may have expired, Assist may have produced no transcript, or several recent traces may match. Home Assistant stores a small in-memory trace history per pipeline. Try one command and reload soon after it finishes. |
+| A satellite run has audio that stops early and no transcript | The satellite lost its connection to Home Assistant during the run, often because of a weak Wi-Fi signal. The viewer shows the partial audio as recorded. Check the satellite's signal strength and try again. |
 | The speaker name is missing | The app shows a device identifier when it can’t get a name. A run without a registered device can still have audio. |
 
 ## Access and privacy
