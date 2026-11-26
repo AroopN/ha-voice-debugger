@@ -21,4 +21,9 @@ jobs:
       - run: python -m pip install -r voice_debugger/requirements.txt
       - run: PYTHONPATH=voice_debugger python -m unittest discover -s tests -v
       - run: node --check voice_debugger/voice_debugger/static/app.js
-      - run: docker build voice_debugger
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@v3
+      # Build every architecture listed in voice_debugger/config.yaml.
+      - run: docker buildx build --platform linux/amd64,linux/arm64 voice_debugger

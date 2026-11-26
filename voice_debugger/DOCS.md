@@ -8,7 +8,7 @@ Use this app after an Assist command is missed or misunderstood. It plays back t
 2. Open the menu, choose **Repositories**, and add the URL of the repository that contains this app. For local development, copy the entire `voice_debugger` directory into the local apps share and check for updates in the app store.
 3. Install **Home Assistant Voice Debugger**, select **Start**, then select **Open Web UI**. Use a Home Assistant administrator account.
 
-This experimental preview targets Home Assistant OS on amd64 and aarch64. Installation on a live system still needs verification. The app has no configuration options. The implementation uses the recording layout and trace fields in Home Assistant Core 2026.11. [Home Assistant app repository guide](https://contributors.home-assistant.io/apps/guides/repository/)
+This experimental preview targets Home Assistant OS on amd64 and aarch64. It has been checked on a live amd64 system with Core 2026.10.4. Satellite recordings and aarch64 installs have not been checked on a live system yet. The app has no configuration options. The implementation uses the recording layout and trace fields in Home Assistant Core 2026.10 and 2026.11. [Home Assistant app repository guide](https://contributors.home-assistant.io/apps/guides/repository/)
 
 ## Record a reproduction
 

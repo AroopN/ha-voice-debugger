@@ -1,6 +1,6 @@
 name: Home Assistant Voice Debugger
 description: Hear the audio Assist received and inspect the matching transcript when available.
-version: "0.1.0"
+version: "0.1.1"
 slug: voice_debugger
 url: https://github.com/AroopN/ha-voice-debugger
 arch:
