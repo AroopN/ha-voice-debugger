@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!requirements.txt
+!voice_debugger/
+!voice_debugger/**
+**/__pycache__/
+**/*.py[cod]
+**/*.wav
+**/.DS_Store

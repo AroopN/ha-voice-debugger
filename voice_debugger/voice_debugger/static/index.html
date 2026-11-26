@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Voice Debugger for Home Assistant</title>
+  <link rel="stylesheet" href="static/style.css">
+  <script src="static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <div>
+          <h1>Voice Debugger</h1>
+          <p>Home Assistant Assist</p>
+        </div>
+      </div>
+      <span id="demo-label" class="badge" hidden>Demo recordings</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="notice" role="status" class="notice" hidden></div>
+    <div class="workspace">
+      <section class="run-panel" aria-labelledby="runs-heading">
+        <div class="panel-heading">
+          <div>
+            <h2 id="runs-heading">Recordings</h2>
+            <p id="run-count" class="muted">Loading…</p>
+          </div>
+          <button id="refresh" type="button" class="button" aria-label="Refresh recordings">Refresh</button>
+        </div>
+        <ol id="run-list" class="run-list"></ol>
+      </section>
+
+      <section class="detail-panel" aria-label="Recording details">
+        <div id="empty" class="empty">
+          <h2 id="empty-title">Loading recordings…</h2>
+          <p id="empty-copy"></p>
+        </div>
+        <article id="detail" hidden>
+          <header class="detail-heading">
+            <div>
+              <p id="recorded-at" class="timestamp"></p>
+              <h2 id="device"></h2>
+              <p id="pipeline" class="muted"></p>
+            </div>
+            <button id="delete" type="button" class="button button-danger" hidden>Delete recording</button>
+          </header>
+
+          <section class="detail-section" aria-labelledby="transcript-heading">
+            <div class="section-heading">
+              <h3 id="transcript-heading">Transcript</h3>
+              <span id="match" class="badge"></span>
+            </div>
+            <p id="transcript" class="transcript"></p>
+            <p id="match-note" class="match-note" hidden></p>
+            <p id="trace-error" class="trace-error" hidden></p>
+          </section>
+
+          <section class="detail-section" aria-labelledby="audio-heading">
+            <div class="section-heading">
+              <h3 id="audio-heading">Audio from Assist</h3>
+            </div>
+            <div id="clips" class="clips"></div>
+          </section>
+        </article>
+      </section>
+    </div>
+    <noscript>Enable JavaScript to view and play recordings.</noscript>
+  </main>
+</body>
+</html>

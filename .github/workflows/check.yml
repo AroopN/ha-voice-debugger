@@ -1,0 +1,24 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -r voice_debugger/requirements.txt
+      - run: PYTHONPATH=voice_debugger python -m unittest discover -s tests -v
+      - run: node --check voice_debugger/voice_debugger/static/app.js
+      - run: docker build voice_debugger
